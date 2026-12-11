@@ -12,4 +12,4 @@
 PS: Responsibilities are not 100% separate we'll still help each other out with our respective parts.
 
 ## Sources:
-N/A as of now
+[Ultrasonic pin layout](https://learn.adafruit.com/ultrasonic-sonar-distance-sensors/pinouts) 
