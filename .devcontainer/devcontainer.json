@@ -1,5 +1,5 @@
 {
-  "name": "hackathon2 c++ cs103 fall26",
+  "name": "final project c++ cs103 fall26",
   "image": "mcr.microsoft.com/devcontainers/cpp:ubuntu-24.04",
   "features": {
     "ghcr.io/devcontainers/features/desktop-lite:1": {}
