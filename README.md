@@ -1,5 +1,5 @@
-# 🌅 hackathon 2
-## project structure
+# Final Project Fall 2026 CSC103
+## 
 
 This repository of code gives the file structure you need in order to code with `raylib` and use Github Codespaces for this hackathon.
 
