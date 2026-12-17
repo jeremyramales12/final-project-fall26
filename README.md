@@ -13,3 +13,6 @@ PS: Responsibilities are not 100% separate we'll still help each other out with 
 
 ## Sources:
 [Ultrasonic pin layout](https://learn.adafruit.com/ultrasonic-sonar-distance-sensors/pinouts) 
+
+## Notes:
+- The Tinkercad schematic aren't 1:1 with our hardware model because tinkercad doesn't have all the parts we  used. For instance we used an esp32 board for our design, but tinkercad  doesnt have that so we substituted with an arduino nano. The  code and pin layout should still work though.
