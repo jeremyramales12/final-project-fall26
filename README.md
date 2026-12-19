@@ -11,8 +11,15 @@
 - Jeremy: GUI Code via raylib and cmake
 PS: Responsibilities are not 100% separate we'll still help each other out with our respective parts.
 
-## Sources:
-[Ultrasonic pin layout](https://learn.adafruit.com/ultrasonic-sonar-distance-sensors/pinouts) 
-
+## Sources
+- [Ultrasonic sensor pin layout and voltage divider](https://learn.adafruit.com/ultrasonic-sonar-distance-sensors/pinouts)
+- [ESP32Servo Library](https://github.com/madhephaestus/ESP32Servo)
+- [ESP32 GPIO and Interrupt Documentation](https://docs.espressif.com/projects/arduino-esp32/en/latest/api/gpio.html)
+- [Arduino language reference](https://docs.arduino.cc/language-reference/)
+- [HC-SR04 iltrasonic sensor datasheet](https://cdn.sparkfun.com/datasheets/Sensors/Proximity/HCSR04.pdf)
+- [Constructor Initializer lists in C++](https://learn.microsoft.com/en-us/cpp/cpp/constructors-cpp?view=msvc-170)
+  
 ## Notes:
 - The Tinkercad schematic aren't 1:1 with our hardware model because tinkercad doesn't have all the parts we  used. For instance we used an esp32 board for our design, but tinkercad  doesnt have that so we substituted with an arduino nano. The  code and pin layout should still work though.
+- Assembly includes a  schematic of the actual electrical wiring used, a pic of the final model, and a video demonstration of the servo motor + ultrasonic.
+
