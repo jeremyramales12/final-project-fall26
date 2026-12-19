@@ -16,7 +16,7 @@ PS: Responsibilities are not 100% separate we'll still help each other out with 
 - [ESP32Servo Library](https://github.com/madhephaestus/ESP32Servo)
 - [ESP32 GPIO and Interrupt Documentation](https://docs.espressif.com/projects/arduino-esp32/en/latest/api/gpio.html)
 - [Arduino language reference](https://docs.arduino.cc/language-reference/)
-- [HC-SR04 iltrasonic sensor datasheet](https://cdn.sparkfun.com/datasheets/Sensors/Proximity/HCSR04.pdf)
+- [HC-SR04 ultrasonic sensor datasheet](https://cdn.sparkfun.com/datasheets/Sensors/Proximity/HCSR04.pdf)
 - [Constructor Initializer lists in C++](https://learn.microsoft.com/en-us/cpp/cpp/constructors-cpp?view=msvc-170)
   
 ## Notes:
