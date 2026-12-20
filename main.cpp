@@ -31,41 +31,79 @@ int main() {
     float distance = -1.0f; 
 
     // this if else statement checks if the ESP32 successfully connects
-    if (ESP.connect("COM6")) {
-        cout << "connected to the esp32" << endl;
+    bool simulationMode = !ESP.connect("COM6");
+    if (!simulationMode) {
+        cout << "Connected to the esp32" << endl;
     }
     else {
-        cout << "esp32 didn't connect" << endl;
+        cout << "esp32 not connected. Starting simulation mode." << endl;
     }
 
     vector<Detection> detections; // this will store previous ultrasonic detections
     vector<Detection> sweepHistory;
+
+    // vars used when the  esp32 isn't connected
+    int simAngle = 0;
+    int simDirection = 1;
+    double lastSimPing = 0;
+    const double SIM_INTERVAL = 0.06;
     
     while (!WindowShouldClose()) {
 
         // outputs angle and distance of incoming sensor data from ESP32
-        if (ESP.readData(angle, distance)) {
+        bool newMeasurement = false;
 
-            // stores previous positions of the sweeping line
-            sweepHistory.push_back({angle, distance, GetTime()});
+        if (simulationMode) {
+            if (GetTime() - lastSimPing >= SIM_INTERVAL) {
+                lastSimPing = GetTime();
 
-            // stores  detected  objects
-            if (distance >= 2 && distance <= MAX_DISTANCE) {
-                detections.push_back({angle, distance, GetTime()});
+                simAngle += 9 * simDirection;
+
+            if (simAngle >= 180) {
+                simAngle = 180;
+                simDirection = -1;
+            }
+            else if (simAngle <= 0) {
+                simAngle = 0;
+                simDirection = 1;
             }
 
-            // prints all the stored detections.
-            for (int i = 0; i < detections.size(); i++) {
+            angle = simAngle;
+            distance = -1;
+
+            if (angle >= 27 && angle <= 45) {
+                distance = 12;
+            }
+            else if (angle >= 81 && angle <= 99) {
+                distance = 20;
+            }
+            else if (angle >= 135 && angle <= 153) {
+                distance = 8;
+            }
+
+            newMeasurement = true;
+            }
+        }
+        else {
+            newMeasurement = ESP.readData(angle, distance);
+        }
+
+        if (newMeasurement) {
+
+            sweepHistory.push_back({angle, distance, GetTime()});
+
+            if (distance >= 2 && distance <= MAX_DISTANCE) {
+                detections.push_back({angle, distance, GetTime()});
+
                 cout << "Stored detections: " << detections.size()
                 << " | Angle: " << detections.back().angle
                 << " | Distance: " << detections.back().distance
                 << " cm" << endl;
             }
         }
-
-        // removes the detections that are more than two seconds old
+        // removes the detections that are more than three seconds old
         while (!detections.empty()) {
-            if (GetTime() - detections[0].timestamp > 2.0) {
+            if (GetTime() - detections[0].timestamp > 3.0) {
                 detections.erase(detections.begin());
             }
             else {
@@ -86,6 +124,13 @@ int main() {
         BeginDrawing(); // starts the animation
 
         ClearBackground(BLACK); // draws the black background
+
+        if (simulationMode) {
+            DrawText("SIMULATION MODE", 20, 20, 24, YELLOW);
+        }
+        else {
+            DrawText("LIVE RADAR", 20, 20, 24, GREEN);
+        }
 
         // draws the semicircular distance  rings
         for (int radius = 100; radius <= RADIUS; radius += 100) {
