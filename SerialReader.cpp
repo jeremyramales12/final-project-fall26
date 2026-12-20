@@ -4,6 +4,10 @@
 #include <iostream>
 using namespace std;
 
+// https://www.xanthium.in/serial-port-communication-with-microcontroller-programming-using-win32-win64-native-api
+// https://github.com/xanthium-enterprises/serial-port-programming-tutorial-win32-api?
+// https://learn.microsoft.com/en-us/windows/win32/devio/configuring-a-communications-resource
+
 SerialReader::SerialReader() {
     serialPort = nullptr;
 }
