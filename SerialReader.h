@@ -10,8 +10,8 @@ class SerialReader {
         bool readData(float& angle, float& distance);
         
     private:
-        void* serialPort();
-        std::string buffer();
+        void* serialPort;
+        std::string buffer;
 };
 
 #endif

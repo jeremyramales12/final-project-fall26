@@ -16,7 +16,7 @@ SerialReader::~SerialReader() {
 
 }
 
-SerialReader::connect(const std::string& port) {
+bool SerialReader::connect(const std::string& port) {
     // open  the COM port
     string portName = "\\\\.\\" + port;
 
@@ -66,7 +66,7 @@ SerialReader::connect(const std::string& port) {
     return true;
 }
 
-SerialReader::readData(float& angle, float& distance) {
+bool SerialReader::readData(float& angle, float& distance) {
     // check if we are connected
     if (serialPort == nullptr) {
         return false;
