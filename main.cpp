@@ -26,7 +26,7 @@ int main() {
 
     // radar dimensions
     const float RADIUS = 600.0f;
-    const float MAX_DISTANCE = 30.0f;
+    const float MAX_DISTANCE = 10.0f;
     float angle = 90.0f;
     float distance = -1.0f; 
 
@@ -72,10 +72,10 @@ int main() {
             distance = -1;
 
             if (angle >= 27 && angle <= 45) {
-                distance = 12;
+                distance = 4;
             }
             else if (angle >= 81 && angle <= 99) {
-                distance = 20;
+                distance = 6;
             }
             else if (angle >= 135 && angle <= 153) {
                 distance = 8;
@@ -101,9 +101,9 @@ int main() {
                 << " cm" << endl;
             }
         }
-        // removes the detections that are more than three seconds old
+        // removes the detections that are more than 1 second old
         while (!detections.empty()) {
-            if (GetTime() - detections[0].timestamp > 3.0) {
+            if (GetTime() - detections[0].timestamp > 1.0) {
                 detections.erase(detections.begin());
             }
             else {
@@ -111,9 +111,9 @@ int main() {
             }
         }
 
-        // removes sweep positions older than 0.6 seconds
+        // removes sweep positions older than 0.5 seconds
         while (!sweepHistory.empty()) {
-            if (GetTime() - sweepHistory[0].timestamp > 0.6) {
+            if (GetTime() - sweepHistory[0].timestamp > 0.5) {
                 sweepHistory.erase(sweepHistory.begin());
             }
             else {
@@ -159,7 +159,7 @@ int main() {
             };
 
             float age = GetTime() - sweepHistory[i].timestamp;
-            float opacity = 1.0f - age / 0.6f;
+            float opacity = 1.0f - age / 0.5f;
 
             DrawLineEx(center, point, 3.0f, Fade(GREEN, opacity));
         }
@@ -194,20 +194,19 @@ int main() {
             };
 
             float age = GetTime() - detections[i].timestamp;
-            float opacity = 1.0f - age / 2.5f;
+            float opacity = 1.0f - age / 1.0f;
 
             DrawLineEx(object, outerPoint, 5.0f, Fade(RED, opacity));
         }
 
+            // displays the current measurements
+            DrawText(TextFormat("Angle: %.0f degrees", angle), 1100, 100, 20, GREEN);
+
+            DrawText(TextFormat("Distance: %.1f cm", distance), 1100, 140, 20, GREEN);
+
         EndDrawing();
     }
 
-    // displays the current measurements
-    DrawText(TextFormat("Angle: %.0f degrees", angle),
-            1280, 100, 20, GREEN);
-
-    DrawText(TextFormat("Distance: %.1f cm", distance),
-            1280, 140, 20, GREEN);
 
     CloseWindow();
 

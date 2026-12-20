@@ -1,3 +1,5 @@
+// Checks if the os is windows 64 bit or not and if not then use simulation mode
+#ifdef _WIN64 // restrict compatibility to windows  64 bit  systems cause thats my build
 #include "SerialReader.h"
 #include <windows.h>
 #include <sstream>
@@ -13,7 +15,9 @@ SerialReader::SerialReader() {
 }
 
 SerialReader::~SerialReader() {
-
+    if (serialPort != nullptr) {
+        CloseHandle(serialPort);
+    }
 }
 
 bool SerialReader::connect(const std::string& port) {
@@ -102,3 +106,27 @@ bool SerialReader::readData(float& angle, float& distance) {
     // no complete measurement was received
     return false;
 }
+
+
+#else
+
+#include "SerialReader.h"
+
+// Serial communication only  works  on  windows so I added a conditional so the simulation mode  is compatible with linux and  macos
+
+SerialReader::SerialReader() {
+    serialPort = nullptr;
+}
+
+SerialReader::~SerialReader() {
+}
+
+bool SerialReader::connect(const std::string& port) {
+    return false;
+}
+
+bool SerialReader::readData(float& angle, float& distance) {
+    return false;
+}
+
+#endif
