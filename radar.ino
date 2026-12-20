@@ -36,8 +36,8 @@ const int TRIG_PIN = 14;
 const int ECHO_PIN = 27;
 
 // RADAR CONFIGURATION
-const int MIN_ANGLE = 10;
-const int MAX_ANGLE = 170;
+const int MIN_ANGLE = 0;
+const int MAX_ANGLE = 180;
 
 const int STEP_SIZE = 3;
 const int STEP_INTERVAL = 20;
