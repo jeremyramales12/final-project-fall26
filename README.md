@@ -18,7 +18,8 @@ PS: Responsibilities are not 100% separate we'll still help each other out with 
 - [Arduino language reference](https://docs.arduino.cc/language-reference/)
 - [HC-SR04 ultrasonic sensor datasheet](https://cdn.sparkfun.com/datasheets/Sensors/Proximity/HCSR04.pdf)
 - [Constructor Initializer lists in C++](https://learn.microsoft.com/en-us/cpp/cpp/constructors-cpp?view=msvc-170)
-  
+- [Struct Keyword C++](https://learn.microsoft.com/en-us/cpp/cpp/struct-cpp?view=msvc-180)
+- 
 ## Notes:
 - The Tinkercad schematic aren't 1:1 with our hardware model because tinkercad doesn't have all the parts we  used. For instance we used an esp32 board for our design, but tinkercad  doesnt have that so we substituted with an arduino nano. The  code and pin layout should still work though.
 - Assembly includes a  schematic of the actual electrical wiring used, a pic of the final model, and a video demonstration of the servo motor + ultrasonic.
