@@ -2,11 +2,11 @@
 #define ultrasonic_sensor_h
 
 #include <Arduino.h>
-#include <cmath>
 
 
 // each measurement stores the angle of the servo and the distance measured at that specific angle
-
+// we use a struct to group related data together since its variables are public by default unlike a class
+// Documentation/Source: https://learn.microsoft.com/en-us/cpp/cpp/struct-cpp?view=msvc-180
 struct Measurement {
 
     int angle;
@@ -14,10 +14,6 @@ struct Measurement {
 
     // checks whether the sensor detected a valid object
     bool isValid() const;
-
-    // converts our polar coordinates into Cartesian coordinates
-    float getX() const;
-    float getY() const;
 };
 
 class UltrasonicSensor {

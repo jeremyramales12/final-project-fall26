@@ -9,29 +9,6 @@ bool Measurement::isValid() const {
 }
 
 // the ultrasonic sensor gives us a distance and the servo gives us an angle.
-// together, these form a polar coordinate (r, theta).
-// we can use trig to determine the horizontal position of the detected object.
-
-// x = r * cos(theta)
-
-float Measurement::getX() const {
-
-    // c++ trigonometric functions expects radians
-    float radians = angle * PI / 180.0f;
-
-    return distance * cos(radians);
-}
-
-// We use the same approach to determine the vertical position of the object
-
-// y = r * sin(theta)
-
-float Measurement::getY() const {
-
-    float radians = angle * PI / 180.0f;
-
-    return distance * sin(radians);
-}
 
 // ULTRASONIC SENSOR
 

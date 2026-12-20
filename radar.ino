@@ -43,9 +43,7 @@ const int STEP_SIZE = 3;
 const int STEP_INTERVAL = 20;
 
 const int PING_INTERVAL = 60;
-// Set this to true to include Cartesian coordinates in the data sent to the computer w hich includes both  polar and cartesian coordinates.
 
-const bool SEND_COORDINATES = true;
 
 // OBJECT CREATION
 ServoController radarServo(
@@ -64,35 +62,19 @@ UltrasonicSensor ultrasonic(
 
 // TRANSMITTING DATA
 void sendMeasurement(const Measurement& reading) {
-    // each measurement begins with the servo angle
 
+    // each measurement begins with the servo's angle
     Serial.print(reading.angle);
     Serial.print(",");
 
+    // sends the distance if the measurement is valid
     if (reading.isValid()) {
-
         Serial.print(reading.distance, 1);
-
-        if (SEND_COORDINATES) {
-
-            Serial.print(",");
-            Serial.print(reading.getX(), 2);
-
-            Serial.print(",");
-            Serial.print(reading.getY(), 2);
-        }
-    }
-
-    else {
-
+    } else {
         Serial.print(-1);
-
-        if (SEND_COORDINATES) {
-            Serial.print(",0,0");
-        }
     }
 
-    // A newline tells raylib that this measurement is complete.
+    // A newline tells raylib that this measurement is complete
     Serial.println();
 }
 
