@@ -15,5 +15,6 @@ FetchContent_MakeAvailable(raylib)
 # ==========================================================
 add_executable(main
     main.cpp
+    SerialReader.cpp
 )
 target_link_libraries(main PRIVATE raylib)

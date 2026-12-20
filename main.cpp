@@ -1,5 +1,19 @@
 #include <iostream>
 #include "raylib.h"
+#include <iomanip>
+#include <cmath>
+#include <vector>
+#include <string>
+#include "SerialReader.h"
+using namespace std;
+
+// stores information about each detected object. We're using  the struct here since all members are public and there's no private members.
+// Source: https://learn.microsoft.com/en-us/cpp/cpp/struct-cpp?view=msvc-180
+struct Detection {
+    float angle;
+    float distance;
+    double timestamp;
+};
 
 int main() {
     
@@ -8,54 +22,147 @@ int main() {
 
     Vector2 center = {640.0f, 640.0f}; // sets center point of radar
 
+    SerialReader ESP;
 
-    float angle = 180.0f; // this is used to set the sweeping line to start at 180 degrees
-    int direction = 1; // 1 moves right, -1 moves left
+    // radar dimensions
+    const float RADIUS = 600.0f;
+    const float MAX_DISTANCE = 100.0f;
+    float angle = 90.0f;
+    float distance = -1.0f; 
 
+    // this if else statement checks if the ESP32 successfully connects
+    if (ESP.connect("COM6")) {
+        cout << "connected to the esp32" << endl;
+    }
+    else {
+        cout << "esp32 didn't connect" << endl;
+    }
+
+    vector<Detection> detections; // this will store previous ultrasonic detections
+    vector<Detection> sweepHistory;
+    
     while (!WindowShouldClose()) {
+
+        // outputs angle and distance of incoming sensor data from ESP32
+        if (ESP.readData(angle, distance)) {
+
+            // stores previous positions of the sweeping line
+            sweepHistory.push_back({angle, distance, GetTime()});
+
+            // stores  detected  objects
+            if (distance >= 2 && distance <= MAX_DISTANCE) {
+                detections.push_back({angle, distance, GetTime()});
+            }
+
+            // prints all the stored detections.
+            for (int i = 0; i < detections.size(); i++) {
+                cout << "Stored detections: " << detections.size()
+                << " | Angle: " << detections.back().angle
+                << " | Distance: " << detections.back().distance
+                << " cm" << endl;
+            }
+        }
+
+        // removes the detections that are more than two seconds old
+        while (!detections.empty()) {
+            if (GetTime() - detections[0].timestamp > 2.0) {
+                detections.erase(detections.begin());
+            }
+            else {
+                break;
+            }
+        }
+
+        // removes sweep positions older than 0.6 seconds
+        while (!sweepHistory.empty()) {
+            if (GetTime() - sweepHistory[0].timestamp > 0.6) {
+                sweepHistory.erase(sweepHistory.begin());
+            }
+            else {
+                break;
+            }
+        }
+
         BeginDrawing(); // starts the animation
 
         ClearBackground(BLACK); // draws the black background
 
-
-        // these DrawCircleSectorLines() lines of code draw the semicircle radar with distance  rings
-        DrawCircleSectorLines(center, 600.0f, 180.0f, 360.0f, 36, GREEN);
-        DrawCircleSectorLines(center, 500.0f, 180.0f, 360.0f, 36, GREEN);
-        DrawCircleSectorLines(center, 400.0f, 180.0f, 360.0f, 36, GREEN);
-        DrawCircleSectorLines(center, 300.0f, 180.0f, 360.0f, 36, GREEN);
-        DrawCircleSectorLines(center, 200.0f, 180.0f, 360.0f, 36, GREEN);
-
-        // these DrawLine() lines of code draw the angular grid lines every 15 degrees
-        DrawLine(640, 640, 1220, 485, GREEN);
-        DrawLine(640, 640, 1160, 340, GREEN);
-        DrawLine(640, 640, 1064, 216, GREEN);
-        DrawLine(640, 640, 940, 120, GREEN);
-        DrawLine(640, 640, 795, 60, GREEN);
-        DrawLine(640, 640, 640, 40, GREEN);
-        DrawLine(640, 640, 485, 60, GREEN);
-        DrawLine(640, 640, 340, 120, GREEN);
-        DrawLine(640, 640, 216, 216, GREEN);
-        DrawLine(640, 640, 120, 340, GREEN);
-        DrawLine(640, 640, 60, 485, GREEN);
-
-        // changes angle slightly based on speed, direction, and frame time
-        angle += 90.0f * direction * GetFrameTime(); 
-
-
-        if (angle >= 360.0f) { // checks if sweeping line reached 360 degrees
-            angle = 360.0f;
-            direction = -1;
-        }
-        else if (angle <= 180.0f) { // checks if sweeping line reached 180 degrees
-            angle = 180.0f;
-            direction = 1;
+        // draws the semicircular distance  rings
+        for (int radius = 100; radius <= RADIUS; radius += 100) {
+            DrawCircleSectorLines(center, radius, 180, 360, 36, GREEN);
         }
 
-        // draws the sweeping line
-        DrawCircleSectorLines(center, 600.0f, angle, angle, 1, GREEN);
+        // draws the angular grid lines every 15 degrees
+        for (int degree = 0; degree <= 180; degree += 15) {
+
+            float radians = degree * DEG2RAD;
+
+            float x = center.x + RADIUS * cos(radians);
+            float y = center.y - RADIUS * sin(radians);
+
+            DrawLine(center.x, center.y, x, y, GREEN);
+        }
+
+        // draws previous sweep positions with fading/opacity  decreasing
+        for (int i = 0; i < sweepHistory.size(); i++) {
+
+            float radians = sweepHistory[i].angle * DEG2RAD;
+
+            Vector2 point = {
+                center.x + RADIUS * cos(radians),
+                center.y - RADIUS * sin(radians)
+            };
+
+            float age = GetTime() - sweepHistory[i].timestamp;
+            float opacity = 1.0f - age / 0.6f;
+
+            DrawLineEx(center, point, 3.0f, Fade(GREEN, opacity));
+        }
+
+         // converts the servo angle into radians
+        float radians = angle * DEG2RAD;
+
+        // calculates the endpoint of the sweeping line
+        Vector2 endpoint = {
+            center.x + RADIUS * cos(radians),
+            center.y - RADIUS * sin(radians)
+        };
+
+        // draws the  sweeping line using the actual servo angle
+        DrawLineEx(center, endpoint, 3.0f, GREEN);
+
+        // draws all recent object detections stored in the vector
+        for (int i = 0; i < detections.size(); i++) {
+
+            float radians = detections[i].angle * DEG2RAD;
+
+            float pixelDistance = detections[i].distance * RADIUS / MAX_DISTANCE;
+
+            Vector2 object = {
+                center.x + pixelDistance * cos(radians),
+                center.y - pixelDistance * sin(radians)
+            };
+
+            Vector2 outerPoint = {
+                center.x + RADIUS * cos(radians),
+                center.y - RADIUS * sin(radians)
+            };
+
+            float age = GetTime() - detections[i].timestamp;
+            float opacity = 1.0f - age / 2.5f;
+
+            DrawLineEx(object, outerPoint, 5.0f, Fade(RED, opacity));
+        }
 
         EndDrawing();
     }
+
+    // displays the current measurements
+    DrawText(TextFormat("Angle: %.0f degrees", angle),
+            1280, 100, 20, GREEN);
+
+    DrawText(TextFormat("Distance: %.1f cm", distance),
+            1280, 140, 20, GREEN);
 
     CloseWindow();
 
