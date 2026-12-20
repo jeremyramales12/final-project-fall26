@@ -26,7 +26,7 @@ int main() {
 
     // radar dimensions
     const float RADIUS = 600.0f;
-    const float MAX_DISTANCE = 100.0f;
+    const float MAX_DISTANCE = 30.0f;
     float angle = 90.0f;
     float distance = -1.0f; 
 
