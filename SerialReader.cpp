@@ -6,8 +6,13 @@
 #include <iostream>
 using namespace std;
 
+// reference for opening, reading, and configuring serial ports using the Windows api
 // https://www.xanthium.in/serial-port-communication-with-microcontroller-programming-using-win32-win64-native-api
-// https://github.com/xanthium-enterprises/serial-port-programming-tutorial-win32-api?
+
+// example implementations of serial communication between a windows PC and a microcontroller
+// https://github.com/xanthium-enterprises/serial-port-programming-tutorial-win32-api
+
+// reference for the DCB struct and configuring serial communication settings:
 // https://learn.microsoft.com/en-us/windows/win32/devio/configuring-a-communications-resource
 
 SerialReader::SerialReader() { // constructor
