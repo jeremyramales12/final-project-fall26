@@ -22,6 +22,7 @@ int main() {
 
     Vector2 center = {640.0f, 640.0f}; // sets center point of radar
 
+    // serial reader object that communicates with ESP32
     SerialReader ESP;
 
     // radar dimensions
@@ -40,7 +41,7 @@ int main() {
     }
 
     vector<Detection> detections; // this will store previous ultrasonic detections
-    vector<Detection> sweepHistory;
+    vector<Detection> sweepHistory; // this will store the previous positions of the sweeping  line
 
     // vars used when the  esp32 isn't connected
     int simAngle = 0;
@@ -54,53 +55,54 @@ int main() {
         bool newMeasurement = false;
 
         if (simulationMode) {
-            if (GetTime() - lastSimPing >= SIM_INTERVAL) {
-                lastSimPing = GetTime();
+            if (GetTime() - lastSimPing >= SIM_INTERVAL) { // checks if enough time has passed to get next simulated measurement
+                lastSimPing = GetTime(); // updates time of recent simulated measurement
 
-                simAngle += 9 * simDirection;
+                simAngle += 9 * simDirection; // moves servo motor by 9 degrees
 
-            if (simAngle >= 180) {
+            if (simAngle >= 180) { // checks if servo motor reaches 180 degrees to change direction
                 simAngle = 180;
                 simDirection = -1;
             }
-            else if (simAngle <= 0) {
+            else if (simAngle <= 0) { // checks if servo motor reaches 0 degrees to change direction
                 simAngle = 0;
                 simDirection = 1;
             }
 
-            angle = simAngle;
+            angle = simAngle; // updates angle with current simulated angle
             distance = -1;
 
-            if (angle >= 27 && angle <= 45) {
+            if (angle >= 27 && angle <= 45) { // simulates object at 4 cm when angle is 27 to 45 degrees
                 distance = 4;
             }
-            else if (angle >= 81 && angle <= 99) {
+            else if (angle >= 81 && angle <= 99) { // simulates object at 6 cm when angle is 81 to 99 degrees
                 distance = 6;
             }
-            else if (angle >= 135 && angle <= 153) {
+            else if (angle >= 135 && angle <= 153) { // simulates object at 8 cm when angle is 135 to 153 degrees
                 distance = 8;
             }
 
-            newMeasurement = true;
+            newMeasurement = true; // new simulated measurement available
             }
         }
-        else {
-            newMeasurement = ESP.readData(angle, distance);
+        else { // this runs when the ESP32 is connected (live mode)
+            newMeasurement = ESP.readData(angle, distance); // reads angle and distance
         }
+        if (newMeasurement) { // checks if new masurement was received
 
-        if (newMeasurement) {
+            sweepHistory.push_back({angle, distance, GetTime()}); // appends radar angle, distance, and time to sweepHistory
 
-            sweepHistory.push_back({angle, distance, GetTime()});
-
-            if (distance >= 2 && distance <= MAX_DISTANCE) {
+            if (distance >= 2 && distance <= MAX_DISTANCE) { // checks if object was detected within distance range
                 detections.push_back({angle, distance, GetTime()});
 
+                // outputs stored detections and measurements
                 cout << "Stored detections: " << detections.size()
                 << " | Angle: " << detections.back().angle
                 << " | Distance: " << detections.back().distance
                 << " cm" << endl;
             }
         }
+        
         // removes the detections that are more than 1 second old
         while (!detections.empty()) {
             if (GetTime() - detections[0].timestamp > 1.0) {
@@ -125,6 +127,7 @@ int main() {
 
         ClearBackground(BLACK); // draws the black background
 
+        // checks if radar is in simulation mode or live mode
         if (simulationMode) {
             DrawText("SIMULATION MODE", 20, 20, 24, YELLOW);
         }
@@ -200,15 +203,15 @@ int main() {
         }
 
             // displays the current measurements
-            DrawText(TextFormat("Angle: %.0f degrees", angle), 1100, 100, 20, GREEN);
+            DrawText(TextFormat("Angle: %.0f degrees", angle), 1075, 100, 20, GREEN);
 
-            DrawText(TextFormat("Distance: %.1f cm", distance), 1100, 140, 20, GREEN);
+            DrawText(TextFormat("Distance: %.1f cm", distance), 1075, 140, 20, GREEN);
 
         EndDrawing();
     }
 
 
-    CloseWindow();
+    CloseWindow(); // closes window after program is exited
 
 
     return 0;

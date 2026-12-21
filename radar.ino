@@ -54,6 +54,7 @@ ServoController radarServo(
     STEP_INTERVAL
 );
 
+// this ultrasonic object passes prigger pin, echo pin, and measurement interval to its constructor
 UltrasonicSensor ultrasonic(
     TRIG_PIN,
     ECHO_PIN,
@@ -82,12 +83,12 @@ void sendMeasurement(const Measurement& reading) {
 void setup() {
     Serial.begin(115200); //  the baud rate we're using which is really fast and sufficient for this project.
 
-    radarServo.begin();
-    ultrasonic.begin();
+    radarServo.begin(); // intializes servo motor, ready to move
+    ultrasonic.begin(); // initializes the ultrasonic sensor to measure distances
 }
 
 // MAIN PROGRAM
-void loop() {
+void loop() { // repeats while ESP32 is running
     uint32_t currentTime = millis();
 
     // Update the servo's position independently of whether the ultrasonic sensor has received an echo.
@@ -97,16 +98,16 @@ void loop() {
     // Create a structure to store the next completed reading.
     Measurement reading;
 
-    // Only transmit information when a new measurement
-    // has actually been completed.
+    // only transmit information when a new measurement has actually been completed
 
+    // passes the current time, current servo angle, and reading structure
     if (ultrasonic.update(
             currentTime,
             radarServo.getAngle(),
             reading
         )) {
 
-        sendMeasurement(reading);
+        sendMeasurement(reading); // sends new masurement to the computer if it is ready
     }
-    delay(1);
+    delay(1); // short delay before repeating the loop
 }

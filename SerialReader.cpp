@@ -1,5 +1,5 @@
-// Checks if the os is windows 64 bit or not and if not then use simulation mode
-#ifdef _WIN64 // restrict compatibility to windows  64 bit  systems cause thats my build
+// checks if the program is being compiled with a 64-bit Windows system
+#ifdef _WIN64 // restrict compatibility to windows  64 bit systems
 #include "SerialReader.h"
 #include <windows.h>
 #include <sstream>
@@ -10,59 +10,63 @@ using namespace std;
 // https://github.com/xanthium-enterprises/serial-port-programming-tutorial-win32-api?
 // https://learn.microsoft.com/en-us/windows/win32/devio/configuring-a-communications-resource
 
-SerialReader::SerialReader() {
-    serialPort = nullptr;
+SerialReader::SerialReader() { // constructor
+    serialPort = nullptr; // initialize serialPort as nullptr to indicate that no connections exists yet
 }
 
-SerialReader::~SerialReader() {
-    if (serialPort != nullptr) {
-        CloseHandle(serialPort);
+SerialReader::~SerialReader() { // destructor that runs when SerialReader object is destroyed
+    if (serialPort != nullptr) { // checks if serial port connection extists
+        CloseHandle(serialPort); 
     }
 }
 
+// attmepts to connect to the ESP32 through the COM port
 bool SerialReader::connect(const std::string& port) {
     // open  the COM port
     string portName = "\\\\.\\" + port;
 
+    // opens COM port and requests permission to read data
     serialPort = CreateFileA(portName.c_str(),
         GENERIC_READ | GENERIC_WRITE,
         0, nullptr, OPEN_EXISTING, 0, nullptr);
 
     // Check if the connection  failed
     if (serialPort == INVALID_HANDLE_VALUE) {
-        serialPort = nullptr;
-        return false;
+        serialPort = nullptr; // resets serial port
+        return false; // indicates connection failed
     }
 
-    // Retrieve the current  communication setting
+    // retrieves the current  communication setting
     DCB settings = {};
     settings.DCBlength = sizeof(settings);
 
+    // retrieves current communication settings of COM port
     if (!GetCommState(serialPort, &settings)) {
-        CloseHandle(serialPort);
+        CloseHandle(serialPort); // closes connection if the settings cannot be acheived
         serialPort = nullptr;
         return false;
     }
 
-    // Match the ESP32 communication settings
+    // matches the ESP32 communication settings
     settings.BaudRate = CBR_115200;
-    settings.ByteSize = 8;
-    settings.StopBits = ONESTOPBIT;
-    settings.Parity = NOPARITY;
+    settings.ByteSize = 8; // number of bits tramsmitted per character
+    settings.StopBits = ONESTOPBIT; // indicates end of character
+    settings.Parity = NOPARITY; // disables parity checking
 
-    // apply the settings
+    // applies the communication settings
     if (!SetCommState(serialPort, &settings)) {
-        CloseHandle(serialPort);
+        CloseHandle(serialPort); // closes if the settings cannot be applied
         serialPort = nullptr;
         return false;
     }
 
-    // prevent the program from freezing while  reading
+    // prevents the program from freezing while  reading
     COMMTIMEOUTS timeouts = {};
-    timeouts.ReadIntervalTimeout = MAXDWORD;
+    timeouts.ReadIntervalTimeout = MAXDWORD; // prevents program from waiting indefinitely
 
+    // applies timeout settings
     if (!SetCommTimeouts(serialPort, &timeouts)) {
-        CloseHandle(serialPort);
+        CloseHandle(serialPort); // closes if timeout settings fail
         serialPort = nullptr;
         return false;
     }
@@ -70,6 +74,7 @@ bool SerialReader::connect(const std::string& port) {
     return true;
 }
 
+// reads incoming angle and distance measurements
 bool SerialReader::readData(float& angle, float& distance) {
     // check if we are connected
     if (serialPort == nullptr) {
@@ -79,7 +84,7 @@ bool SerialReader::readData(float& angle, float& distance) {
     char character;
     DWORD bytesRead; // stores the number of  bytes successfully read this is windows built in way of store 32 bit integers
 
-    // read incoming data one character  at a time
+    // reads incoming data one character  at a time
     while (ReadFile(serialPort, &character, 1,
                     &bytesRead, nullptr) && bytesRead > 0) {
 
@@ -91,13 +96,13 @@ bool SerialReader::readData(float& angle, float& distance) {
 
             buffer.clear();
 
-            // separate the angle and distance
+            // separates the angle and distance
             if (ss >> angle >> comma >> distance && comma == ',') {
                 return true;
             }
         }
 
-        // store incoming characters in  the buffer
+        // stores incoming characters in  the buffer
         else if (character != '\r') {
             buffer += character;
         }
@@ -114,17 +119,17 @@ bool SerialReader::readData(float& angle, float& distance) {
 
 // Serial communication only  works  on  windows so I added a conditional so the simulation mode  is compatible with linux and  macos
 
-SerialReader::SerialReader() {
+SerialReader::SerialReader() { // constructor that creates serialReader object without connection
     serialPort = nullptr;
 }
 
-SerialReader::~SerialReader() {
-}
+SerialReader::~SerialReader() {} // destructor
 
-bool SerialReader::connect(const std::string& port) {
+bool SerialReader::connect(const std::string& port) { // always returns false since this is not a Windows implementation
     return false;
 }
 
+// always returns false since this is not a Windows implementation
 bool SerialReader::readData(float& angle, float& distance) {
     return false;
 }

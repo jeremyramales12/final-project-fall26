@@ -6,6 +6,7 @@
 // we had to code this using a initializer list because we  used const for our  pin  and angle
 // source: https://learn.microsoft.com/en-us/cpp/cpp/constructors-cpp?view=msvc-170
 
+// constructor that receives pin, min and max angle, movement step size and time interval
 ServoController::ServoController(
     int pin,
     int minAngle,
@@ -44,8 +45,8 @@ void ServoController::begin() {
 
 void ServoController::update(uint32_t currentTime) {
 
-    // if enough time hasn't passed we leave the function early.
-    // this gives the ultrasonic sensor time to run independently.
+    // if enough time hasn't passed we leave the function early
+    // this gives the ultrasonic sensor time to run independently
 
     if (currentTime - lastStep < stepInterval) {
         return;
@@ -57,8 +58,8 @@ void ServoController::update(uint32_t currentTime) {
 
     angle += direction * stepSize;
 
-    // Reverse direction when we reach either endpoint
-    // we also correct the angle in case our step goes past it.
+    // reverse direction when we reach either endpoint
+    // we also correct the angle in case our step goes past it
 
     if (angle >= maxAngle) {
         angle = maxAngle;
