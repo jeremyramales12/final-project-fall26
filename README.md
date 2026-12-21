@@ -42,7 +42,6 @@ ChatGPT was used throughout development to assist with understanding ultrasonic 
 ## Notes:
 - The Tinkercad schematic aren't 1:1 with our hardware model because tinkercad doesn't have all the parts we  used. For instance we used an esp32 board for our design, but tinkercad  doesnt have that so we substituted with an arduino nano. The  code and pin layout should still work though
 - Assembly includes a  schematic of the actual electrical wiring used, a pic of the final model, and a video demonstration of the servo motor + ultrasonic
-- The sweeping line visual only works when the detector is connected, so the sweeping line might be shown upside down since the detector is not connected
 - If the esp32 isn't connected then the application automatically enters simulation mode. This allows the program's  visuals to be tested without the hardware
 - Live radar mode is only supported on 64-bit Windows systems because our serial communication code uses the Windows API. macOS and Linux automatically use simulation mode
 - Simulation mode generates fake measurements representing three stationary objects.
